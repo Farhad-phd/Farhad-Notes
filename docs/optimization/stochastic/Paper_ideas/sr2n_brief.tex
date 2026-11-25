@@ -1,0 +1,224 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+
+% ---------- look (same as the team deck) ----------
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\definecolor{navy}{RGB}{25,55,105}
+\definecolor{rust}{RGB}{165,60,30}
+\definecolor{moss}{RGB}{50,110,60}
+\definecolor{slate}{RGB}{100,100,100}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{block title}{bg=navy!12,fg=navy}
+\setbeamercolor{block body}{bg=navy!3}
+\setbeamercolor{block title alerted}{bg=rust!14,fg=rust}
+\setbeamercolor{block body alerted}{bg=rust!3}
+\setbeamercolor{block title example}{bg=moss!14,fg=moss}
+\setbeamercolor{block body example}{bg=moss!3}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{slate}SR2N brief --- draft of 25 November 2026\quad\insertframenumber/\inserttotalframenumber}\hspace*{1.2em}\vspace*{0.6em}}
+\setlength{\leftmargini}{1.1em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---------- macros ----------
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\pred}{\mathrm{pred}}
+\newcommand{\flow}{f_{\mathrm{low}}}
+\newcommand{\bb}{\bar b}
+\newcommand{\dmin}{\delta_{\min}}
+\newcommand{\src}[1]{{\color{slate}[#1]}}
+
+\begin{document}
+
+% =====================================================================
+\begin{frame}{SR2N: stochastic R2N with structured complexity}
+  \vspace{-0.4em}
+  {\footnotesize\color{slate}Team discussion \textbullet\ proofs derived and re-checked once by one person; not independently verified.}
+  \vspace{0.3em}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Starting point.} R2N splits its worst case into positive-curvature (PC) steps, $O(\eps^{-2})$, and nonpositive-curvature (NPC) steps, $O(\eps^{-3/2})$.
+        \item \textbf{Question.} Do the method and the split survive noisy, probabilistic oracles for $f$, $\nabla f$, $B_k$?
+        \item \textbf{Target.} $\norm{\nabla f(x_k)}\le\eps$ (first order) with high probability.
+      \end{itemize}
+      \vspace{0.3em}
+      \begin{exampleblock}{Main result (Theorem A)}
+        $P(K_\eps\ge K)\le e^{-\omega^2K/8}$ for all $K\ge\bar K_\eps=O(\eps^{-2})$.\\[0.2em]
+        Each true PC success uses $\Theta(\eps^2)$ of the decrease budget; each true NPC success with accurate curvature along the step uses $\Theta(\eps^{3/2})$.
+      \end{exampleblock}
+      {\footnotesize The worst-case order cannot improve: R2N's Theorem~4 example never meets nonpositive curvature.}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{alertblock}{By-products for the R2N revision}
+        \footnotesize
+        \begin{itemize}
+          \item Theorem~2 and Prop.~4 hold without $\rho_U<\kappa_1/\kappa_2$ and $\kappa_1>\rho_U\kappa_2$: keep $\nabla f^\top d$ as a common term; the constant becomes $(1-\rho_U)\kappa_1$, so the default $\rho_U=1-10^{-4}$ is covered.
+          \item State Problem Assumption~1 at the trial point $x_k+s_k$, not at $x_{k+1}$.
+          \item CG NPC direction at inner iteration $j$: $\cos\angle(p_j,-\nabla f)=c_j^{-1/2}$, $c_j=\sum_{i\le j}\norm{r_0}^2/\norm{r_i}^2$, so Def.~1's constants are not uniform; add an angle safeguard.
+          \item Forward-tracking Armijo (FTA): an Armijo failure at $\theta\alpha$ certifies a long step; no Goldstein test.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Setting and algorithm}
+  \vspace{-0.3em}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{Assumptions (sources in brackets)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Problem.} $f\in C^1$, bounded below. First-order Taylor bound ($L_g$) at every trial point \src{R2N PA1, read at trial points}. Third-order bound ($L_H$) at accepted NPC points \src{R2N PA2}.
+          \item \textbf{Model.} PC steps satisfy (11) with $g_k$ in place of $\nabla f$ \src{R2N}. NPC: $d_k$ gradient-related to $g_k$, $d_k^\top(B_k+\sigma_kI)d_k\le0$ \src{R2N Def.~2}. $\norm{B_k}\le\mu(1+|\mathcal S_{>0,k-1}|^p)$ on every realization \src{R2N MA3}. Curvature accuracy along the step is an event $J_k$, no probability attached \src{R2N MA2, per iteration}.
+          \item \textbf{Oracles.} $|\tilde f-f|\le\eps_f$ a.s.\ \src{CBS Oracle 0.1}. $\norm{g_k-\nabla f(x_k)}\le\max\{\eps_g,\min\{\tau_g,\kappa_g/\sigma_k\}\norm{g_k}\}$ w.p.\ $\ge p_g$ \src{JSX, step size $1/\sigma_k$}. \ $p_g>\tfrac12+4\eps_f/\dmin$ \src{form of JSX's condition}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{block}{Iteration $k$}
+        \footnotesize
+        \begin{enumerate}
+          \item Draw $g_k$, $B_k$; evaluate $\tilde f_k^0\approx f(x_k)$.
+          \item Solve $(B_k+\sigma_kI)s=-g_k$ approximately: a PC step $s_k$, or an NPC direction $d_k$.
+          \item \textbf{NPC:} with $\hat t_k=-g_k^\top d_k$, search for $\alpha$ with
+          \[ \text{(RA)}\quad\tilde f(x_k+\alpha d_k)\le\tilde f_k^0-\rho_L\alpha\hat t_k+2\eps_f, \]
+          plus a long-step certificate: \emph{AG} (Goldstein relaxed by $2\eps_f$, R2N's search) or \emph{FTA} (expand by $\theta$ while (RA) holds).
+          \item Ratio $\tilde\rho_k=(\tilde f_k^0-\tilde f(x_k+s_k)+2\eps_f)/\pred_k$ \src{CBS}.
+          \item Very successful: $\sigma\leftarrow\sigma/\gamma$. Successful: $\sigma$ unchanged. Unsuccessful: $\sigma\leftarrow\gamma\sigma$ (inside R2N's intervals).
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Analysis and results}
+  \vspace{-0.3em}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Seven steps ($T_0$: true successes below the threshold)}
+        \footnotesize
+        \begin{enumerate}
+          \item[\textbf{L1}] True, $\norm{\nabla f(x_k)}>\eps$: relative gradient error $\le\tau_g$; $\norm{g_k}>\eps'=\eps/(1+\tau_g)$.
+          \item[\textbf{L2}] An accepted step raises $f$ by $\le4\eps_f$: $f$ is not monotone.
+          \item[\textbf{L3}] True and $\sigma_k\ge\bb M_k$ $\Rightarrow$ very successful PC iteration.
+          \item[\textbf{L4}] True PC success below the threshold: $\Psi_k\ge c\,\eps'^2/(1+\mu(1+|\mathcal S_{>0,k-1}|^p))$.
+          \item[\textbf{L5}] True NPC: every trial $\alpha\ge\alpha_{\rm low}$. If $J_k=1$: $\alpha_k\gtrsim\norm{g_k}^{-1/2}$, $\Psi_k=\Omega(\eps^{3/2})$; if $J_k=0$: $\Omega(\eps^2/L_g)$. Holds for any search with (RA), the floor and a long-step certificate.
+          \item[\textbf{L6}] $\sum_{k\in T_0}\Psi_k\le f(x_0)-\flow+4\eps_fK$.
+          \item[\textbf{L7}] $N_I(K)\le K/2+|T_0|+\tfrac12\bigl(|r_0|+1+\log_\gamma(1+\mu(1+K^p))\bigr)$.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{Theorems}
+        \footnotesize
+        \textbf{A} ($p=0$, $\eps_f\ge0$). If $\omega:=p_g-\tfrac12-4\eps_f/\dmin>0$, then $P(K_\eps\ge K)\le e^{-\omega^2K/8}$ for $K\ge2((f(x_0)-\flow)/\dmin+C_0)/\omega$. Noise floor $\eps^2=\Omega(\eps_f(L_g+1)(1+\mu)/(p_g-\tfrac12))$.\\[0.3em]
+        \textbf{B} ($\eps_f=0$, $0\le p<1$). $P(K_\eps\ge K)\le e^{-(p_g-\frac12)^2K/8}$ for $K\ge O\bigl((\eps^{-2}/(p_g-\tfrac12))^{1/(1-p)}\bigr)$, as in R2N's Prop.~13.
+      \end{exampleblock}
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}L{1.9cm}L{1.9cm}L{2.6cm}@{}}
+        \toprule
+        True success & Decrease $\Psi_k\ge$ & Number (order) \\
+        \midrule
+        PC & $\Theta(\eps^2/M_k)$ & $\eps^{-2}$; \ $\eps^{-2/(1-p)}$ \\
+        NPC, $J_k=1$ & $\Theta(\eps^{3/2})$ & $\eps^{-3/2}+\eps^{-\frac{2+\zeta}{1+\zeta}}$ \\
+        NPC, $J_k=0$ & $\Theta(\eps^2/L_g)$ & $\eps^{-2}$ (new class) \\
+        \midrule
+        false success & raises $f\le4\eps_f$ & paid for by $\omega>0$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Existing work: none gives a first-order w.h.p.\ bound with a PC/NPC split}
+  \vspace{-0.1em}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.0}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}L{3.5cm}L{3.4cm}L{3.0cm}L{3.2cm}@{}}
+    \toprule
+    Work & Method, use of curvature & Oracles / noise & Guarantee \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Deterministic: quadratic regularization and negative curvature}} \\
+    R2N (2026) & quad.\ reg.; Krylov NPC, AG & exact & $\eps^{-2}$ PC $+\ \eps^{-3/2}$ NPC \\
+    Prox.\ R2N (2026); iR2N (2025) & proximal quad.\ reg. & exact; inexact (det.) & first order \\
+    Newton-CG (Royer et al.) & line search + CG; NC & exact & 1st and 2nd order \\
+    AN2C (Gratton et al.\ 2023) & reg.\ Newton ($\sqrt{\norm{g}}$); NC & exact & $\approx\eps^{-3/2}$ (log factor) \\
+    Newton-MR (Liu--Roosta) & MINRES; NPC steps & exact & R2N disputes $\eps^{-3/2}$ \\
+    Curvilinear (Lucidi et al.) & Newton + NC on a curve & exact & 2nd-order convergence \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Adaptive methods with probabilistic oracles (curvature implicit or absent)}} \\
+    STORM (2018, 2019) & trust region & $f$ err.\ $\le\eps_F\delta_k^2$ w.p.\ $\beta$ & a.s.; $E[T_\eps]=O(\eps^{-2})$ \\
+    GRVZ; Cartis--Scheinberg (2018) & trust region; LS; cubic & probabilistic models & 1st/2nd order w.h.p. \\
+    SASS (2024); Q-SASS (2026) & step search; quasi-Newton & 0/1-order, irreducible & 1st order w.h.p. \\
+    CBS (2024); SARC (2025) & trust region; cubic reg. & noisy / prob.\ 0/1/2 & 1st and 2nd order w.h.p. \\
+    Unified (Scheinberg--Xie 2025) & line search, trust region & $g$ corrupted w.p.\ $>\tfrac12$ & w.h.p., one framework \\
+    Stochastic LM (Bergou et al.) & Levenberg--Marquardt & random models, noisy $f$ & 1st order, expected \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Negative curvature with sampling or noise}} \\
+    BBD (2024, 2026) & gradient + separate NC step & sampling; prob.\ 0/1/2 & 2nd order (2026: w.h.p.) \\
+    Subsampled LS (Bergou et al.) & line search, Newton + NC & subsampled $f$, derivs. & 2nd order \\
+    \midrule
+    \textbf{SR2N (ours)} & R2N; NPC costed separately & CBS $f$; JSX gradients & \textbf{w.h.p.; PC/NPC split} \\
+    \bottomrule
+  \end{tabular}\\[0.3em]
+  {\scriptsize\color{slate}Targeted searches, not a systematic review. Full references in the two-page note.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{How SR2N differs, and what to decide}
+  \vspace{-0.3em}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{How SR2N differs}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{From R2N, proximal R2N, iR2N:} the gradient may fail w.p.\ $1-p_g$ and $f$ has irreducible noise; results are tail bounds.
+          \item \textbf{From STORM, CBS, SARC, SASS:} explicit NPC steps from the same Krylov solve; a \emph{first-order} bound with separate PC/NPC costs; R2N's Hessian growth survives (exact $f$), where STORM and CBS assume $\norm{H_k}\le\kappa_{\rm bhm}$; a noisy Goldstein test, or FTA, where a failed relaxed Armijo test certifies the exact failure.
+          \item \textbf{From BBD, subsampled LS, Newton-CG, AN2C:} they target second-order points or $\eps^{-3/2}$; SR2N targets first order and uses NPC as a by-product of one regularized solve, tested on $B_k+\sigma_kI$.
+        \end{itemize}
+      \end{block}
+      \vspace{-0.2em}
+      {\footnotesize\textbf{Not claimed:} a better worst-case order, second-order stationarity, unbounded noise, tight constants.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{alertblock}{Risks to novelty}
+        \footnotesize
+        \begin{enumerate}
+          \item Scheinberg--Xie's unified framework (2025) may already contain our counting argument L7.
+          \item BBD 2026 may contain a step-length argument close to L5.
+          \item Q-SASS handles quasi-Newton matrices under noise: compare with our use of MA3.
+        \end{enumerate}
+      \end{alertblock}
+      \begin{exampleblock}{For the team to decide}
+        \footnotesize
+        \begin{enumerate}
+          \item AG or FTA in the paper? FTA: $\tau_g\lesssim0.5\,\kappa_1/\kappa_2$ vs.\ AG: $\tau_g\lesssim5\cdot10^{-5}\kappa_1/\kappa_2$ (R2N defaults); costs $O(\log\frac1\eps)$ evaluations per NPC step.
+          \item Next: sub-exponential $f$ noise, or $p\in(0,1)$ with $\eps_f>0$?
+          \item Who checks L5 and L7 independently?
+          \item Numerics: JSOSolvers' R2N with noisy oracles vs.\ CBS, SARC, BBD.
+        \end{enumerate}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,139 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{moloch}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}
+
+\definecolor{accent}{HTML}{C9521F}
+\definecolor{inktwo}{HTML}{52514E}
+\definecolor{okgreen}{HTML}{1F7A4D}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamertemplate{frame numbering}[fraction]
+
+\newcommand{\rcite}[1]{{\color{inktwo}\tiny[#1]}}
+\newcommand{\tcite}[1]{\newline{\color{inktwo}[#1]}}
+\newcommand{\gf}{\nabla f(x_k)}
+\newcommand{\bh}{\hat b}
+\newcommand{\HA}{H^A_k}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+\begin{frame}{TRAdam: Adam inside a trust region \rcite{revised draft}}
+\scriptsize
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\textbf{Problem.} $\min_x F(x)=\mathbb{E}_\xi[f(x,\xi)]$ (or a finite sum), e.g.\ training a network.
+
+\vspace{0.4em}
+\textbf{Why not plain Adam.}
+\begin{itemize}
+\item It can fail to converge for some $(\beta_1,\beta_2)$ \rcite{Reddi et al.\ 2018}; guarantees need problem-dependent hyperparameters \rcite{D\'efossez et al.\ 2022; Zhang et al.\ 2022}.
+\item The learning rate $\alpha$ is fixed and must be tuned and scheduled.
+\end{itemize}
+
+\vspace{0.4em}
+\textbf{Key observation.} Adam's step is $\alpha$ times the minimizer of
+\[
+m^A_k(s)=f(x_k)+s^T\bh_k+\tfrac12 s^T\HA s,\qquad \HA=\mathrm{diag}\big(\sqrt{\hat v_k}+\epsilon_v\big).
+\]
+Replace $\alpha$ by a trust-region radius $\Delta_k$ that the ratio $\rho_k$ adapts.
+
+\vspace{0.4em}
+\textbf{Obstacle.} $-\bh_k$ need not be a descent direction ($\bh_k^T\gf\le0$ is possible), so the model can predict decrease along an ascent direction.
+\end{column}
+\begin{column}{0.51\textwidth}
+\textbf{Method (four ingredients).}
+\begin{enumerate}
+\item \alert{Gradient-related TR.} The step minimizes a model whose linear term is $d_k$, with
+$\gf^Td_k\ge\lambda_1\|\gf\|^2$ and $\|d_k\|\le\lambda_2\|\gf\|$,
+but $\rho_k$ uses the \emph{gradient-exact} model $f+s^T\gf+\tfrac12s^TH_ks$.
+\item \alert{Minimal momentum damping.} $d^A_k(\omega)=(1-\omega)\gf+\omega\,\bh_{k-1}$; take the largest $\omega\le\bar\omega_j$ that keeps $d^A_k$ gradient-related. Closed form, three inner products; equals Adam's $\bh_k$ whenever $\bh_k$ is admissible.
+\item \alert{Safeguarded step.} Adam-like step $s^\infty_k$ (clipped to the $\infty$-norm ball), backtracked toward the Cauchy point until it gives a fraction $\kappa_c$ of the Cauchy decrease. Closed form, $O(n)$.
+\item \alert{Moments updated on successful steps only}, with bias correction counted in moment updates, so rejected steps do not re-add $\nabla f(x_k)$.
+\end{enumerate}
+\vspace{0.3em}
+\textbf{Stochastic version.} Same sample $\xi_k$ for $f(x_k,\xi_k)$, $f(x_k+s_k,\xi_k)$ and the model: one extra forward pass per iteration.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{What is proved, and where the draft stands}
+\scriptsize
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\textbf{Results (after the fixes).}
+\begin{itemize}
+\item \textbf{Lemma 2.} If $\lambda_2^2<2\lambda_1$, the Cauchy point of the gradient-related model gives a fraction of the Cauchy decrease of the gradient-exact model, with $\theta=(\lambda_1-\tfrac12\lambda_2^2)\min\{1,(\kappa_n\lambda_2)^{-1}\}$.
+Using the exact model along $-d_k$ removes this restriction.
+\item \textbf{Lemma 4.} $\epsilon_vI\preceq\HA\preceq(G+\epsilon_v)I$ if $\|\nabla f\|_\infty\le G$: bounded model Hessians are proved, not assumed.
+\item \textbf{Theorem 1 (deterministic).} $\liminf_k\|\gf\|=0$ and $O(\epsilon^{-2})$ iterations to $\|\gf\|\le\epsilon$.
+\item \textbf{Theorems 2--3 (stochastic).} If at every $k$, $|f(\cdot,\xi_k)-F|\le\mu_F\,\delta m_k$ at $x_k$ and $x_k+s_k$, and $\|\nabla F(x_k)\|\le\kappa_g\|g(x_k,\xi_k)\|$, then every such realization satisfies $\liminf\|\nabla F(x_k)\|=0$ with an $O(\epsilon^{-2})$ count.
+Pathwise result; requires growing batches.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Main fixes to the original draft.}
+\begin{itemize}
+\item Sign of ``gradient-related'' and of the Lemma~2 expansion (two errors that cancelled).
+\item Assumption~3: $\max\to\min$; uniform bounds in Assumption~2.
+\item Original stochastic lemmas were false as stated; replaced by the pathwise analysis.
+\end{itemize}
+
+\vspace{0.4em}
+\textbf{Design issue.} With the $\infty$-norm trust region and $\Delta_k\approx10^{-3}$, almost every coordinate is clipped (97--99.7\% in a toy test): TRAdam behaves like \emph{sign momentum}, not Adam.
+\alert{Recommended:} trust region in $\|s\|_{\HA}$, giving
+\[
+s_k=-\alpha_k[\HA]^{-1}d^A_k,\qquad \alpha_k=\min\big\{1,\Delta_k/\|d^A_k\|_{[\HA]^{-1}}\big\},
+\]
+i.e.\ \emph{Adam's direction with an adaptive learning rate}.
+
+\vspace{0.4em}
+\textbf{Missing.} Numerical results (protocol drafted) and the conclusion. \textbf{Venue after fixes:} COAP, OMS or JOTA.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Novelty versus existing work}
+\scriptsize
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{M{3.8cm}M{4.3cm}M{4.6cm}}
+\toprule
+Existing work & What it does & Relation to TRAdam\\
+\midrule
+Adam and variants \rcite{Kingma--Ba 2015; AMSGrad; AdaBound; AdaBelief} & fixed or clipped coordinate steps & no ratio test; TRAdam adapts the step size\\
+Adam theory \rcite{Reddi 2018; D\'efossez 2022; Zhang 2022} & divergence examples; convergence for tuned $\alpha,\beta$ & TRAdam converges without tuning $\alpha$\\
+Adam as a trust region \rcite{Kohler 2019; Gratton 2025} & preconditioner as ellipsoidal TR; no $f$ (OFFO) & TRAdam evaluates $f$ and tests $\rho_k$\\
+TAdam \rcite{Yang et al.\ 2023} & TR with moving averages of $f$, $\nabla f$ & \alert{closest}; no convergence proof\\
+Inexact-gradient TR; gradient-related LS \rcite{Carter 1991; Conn et al.\ 2000; Cartis et al.\ 2015} & relative gradient errors; gradient-related search directions & TRAdam's theory extends these to a TR with a gradient-related model\\
+STORM family \rcite{Chen 2018; Blanchet 2019; Cao 2024} & probabilistic models, independent samples & TRAdam: same-sample $\rho_k$, pathwise conditions\\
+TRish \rcite{Curtis 2019; Curtis--Shi 2022} & no $f$ values; Adam-like scaling allowed & \alert{closest competitor}; needed as a baseline\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.6em}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\textbf{\color{okgreen}What is new.}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item TR model with a gradient-related linear term, $\rho_k$ with the exact gradient (Lemma~2): Cartis et al.\ (2015) carried from line search to TR.
+\item Closed-form minimal momentum damping that keeps Adam's direction when admissible (Lemma~3).
+\item Adam's direction with a ratio-test step size and $O(\epsilon^{-2})$ complexity.
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\textbf{\color{accent}What is modest.}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item With $\rho_k$ on the exact model, it is a standard TR with Cauchy decrease; Lemma~2 is the only new theoretical step.
+\item Stochastic result needs accuracy at every iteration.
+\item Its value rests on experiments vs Adam, TRish, TAdam.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}
