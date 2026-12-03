@@ -1,0 +1,630 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://yourwebsite.com/optimization/Krylov/radius-minres-qlp/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Radius minres qlp - PhD Notes: Optimization & Machine Learning</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Lato";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="orange" data-md-color-accent="black">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#1-the-problem-being-solved" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="PhD Notes: Optimization &amp; Machine Learning" class="md-header__button md-logo" aria-label="PhD Notes: Optimization & Machine Learning" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PhD Notes: Optimization & Machine Learning
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Radius minres qlp
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="orange" data-md-color-accent="black"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="amber"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../index.md" class="md-tabs__link">
+          
+  
+  
+  Optimization
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="PhD Notes: Optimization &amp; Machine Learning" class="md-nav__button md-logo" aria-label="PhD Notes: Optimization & Machine Learning" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    PhD Notes: Optimization & Machine Learning
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Optimization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+  <h1>Radius minres qlp</h1>
+
+<p>PR3 lets MINRES-QLP compute the step of a trust-region method such as <code>trunk</code>. It walks along its own iterates and stops at the point where they first leave a ball of radius Δ. That is the same idea as CR with <code>radius</code>. On positive definite problems the two return the same step; with negative curvature or a singular system they use different directions.</p>
+<h2 id="1-the-problem-being-solved">1. The problem being solved</h2>
+<p>At each outer iteration, a trust-region method minimizes a quadratic model of the objective inside a ball. With A = Hessian and b = −gradient:</p>
+<p>minimize q(s) = ½ sᵀAs − bᵀs  subject to ‖s‖ ≤ Δ.</p>
+<p>The ball exists because the model is only trusted near the current point. When A is not positive definite, q may have no minimum at all.</p>
+<p>Solving this subproblem exactly is expensive. The classic shortcut is Steihaug–Toint: start a Krylov method at s = 0 and stop as soon as either
+- the next iterate would leave the ball, in which case you step to the boundary, or
+- the method finds a direction of nonpositive curvature, dᵀAd ≤ 0, along which q can decrease forever, in which case you follow it to the boundary.</p>
+<p>CG and CR in Krylov.jl already do this through their <code>radius</code> keyword. PR3 adds the same keyword to MINRES-QLP, which also handles singular and indefinite A well.</p>
+<h2 id="2-why-this-makes-sense-for-minres-qlp">2. Why this makes sense for MINRES-QLP</h2>
+<p>MINRES-QLP chooses each iterate to make ‖b − Axₖ‖ as small as possible, not q. So it is not obvious that stopping early helps q.</p>
+<p>Two results settle this. As long as no nonpositive curvature has been detected:
+- ‖xₖ‖ strictly increases with k;
+- q(xₖ) strictly decreases with k.</p>
+<p>Fong &amp; Saunders (2012) prove this for positive definite A, and Liu &amp; Roosta (2022, Theorem 5) prove it in general.</p>
+<p>So the iterates x₀ = 0, x₁, x₂, … move outward while q keeps improving. The first iterate outside the ball tells you where to stop: the point where the segment between the last iterate inside and the first one outside crosses the boundary.</p>
+<h2 id="3-three-small-examples-one-for-each-exit">3. Three small examples, one for each exit</h2>
+<p><strong>Example 1 — positive definite: the path crosses the boundary.</strong> Take A = diag(1, 2) and b = (1, 1). The exact solution is x* = (1, ½), with ‖x*‖ ≈ 1.118.</p>
+<ul>
+<li>MINRES first gives x₁ = 0.6·b = (0.6, 0.6). Here 0.6 = bᵀAb/‖Ab‖² = 3/5, and ‖x₁‖ ≈ 0.85.</li>
+<li>In 2-D, the second iterate x₂ is already x*.</li>
+<li>With Δ = 2, the ball is never left, so the answer is x*, exactly as with <code>radius = 0</code>.</li>
+<li>With Δ = 1, x₁ is inside and x₂ is outside. We solve ‖x₁ + σ(x₂ − x₁)‖ = 1, which gives σ ≈ 0.605 and x ≈ (0.842, 0.540).</li>
+<li>q decreases along the path: q(x₁) = −0.66, q(step) ≈ −0.736. The exact minimizer of the subproblem gives about −0.742, so the cheap step is close.</li>
+</ul>
+<p><strong>Example 2 — indefinite: nonpositive curvature.</strong> Take A = diag(−1, 2) and b = (1, 1).</p>
+<ul>
+<li>The linear system's solution is x* = (−1, ½), but q(x*) = +0.25. That is a saddle point of q and worse than not moving at all. So plain MINRES would be useless here.</li>
+<li>MINRES gives x₁ = 0.2·b = (0.2, 0.2), with residual r₁ = b − Ax₁ = (1.2, 0.6).</li>
+<li>At iteration 2, the solver's test c₁γ₂ ≥ 0 fires. Liu &amp; Roosta's Lemma 1 shows this test is equivalent to r₁ᵀAr₁ ≤ 0, and indeed r₁ᵀAr₁ = −0.72, at no extra cost.</li>
+<li>The step goes from x₁ along r₁ to the boundary: with Δ = 1, σ ≈ 0.542 and x ≈ (0.851, 0.525), with q ≈ −1.46.</li>
+<li>r₁ is also a descent direction at x₁, since the gradient of q at x₁ is −r₁.</li>
+</ul>
+<p><strong>Example 3 — singular and inconsistent: q is unbounded below.</strong> Take A = diag(0, 1) and b = (1, 1).</p>
+<ul>
+<li>No x solves Ax = b, and q(s) = ½s₂² − s₁ − s₂ → −∞ as s₁ → +∞.</li>
+<li>Without a radius, MINRES-QLP returns the minimum-length least-squares solution x† = (0, 1), with q = −0.5.</li>
+<li>With Δ = 2, the step goes from x† along d = ±e₁, choosing the sign with bᵀd &gt; 0. It stops at (√3, 1), with q ≈ −2.23.</li>
+<li>In exact arithmetic the curvature test from Example 2 would already fire here, because r₁ = (1, 0) has r₁ᵀAr₁ = 0. In floating point, that value comes out as ±10⁻¹⁷, so either the curvature test or the "inconsistent" test fires first.</li>
+<li>In both cases the step goes along a direction of essentially zero curvature to the boundary. In this example both routes even land on the same point.</li>
+</ul>
+<h2 id="4-how-the-code-does-it">4. How the code does it</h2>
+<p><strong>Tracking ‖xₖ‖ without forming xₖ.</strong> MINRES-QLP keeps revising the last two or three coefficients of xₖ = Wₖtₖ at every iteration. So the vector <code>x</code> inside the loop holds only the part whose coefficients are final; the rest is added after the loop. Because the columns of Wₖ are orthonormal when M = I, ‖xₖ‖ is the norm of the coefficient vector tₖ, which is just a few scalars:</p>
+<div class="language-julia highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
+<span class="normal">2</span>
+<span class="normal">3</span>
+<span class="normal">4</span>
+<span class="normal">5</span>
+<span class="normal">6</span>
+<span class="normal">7</span>
+<span class="normal">8</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="n">τ̂ₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">τ̂ₖ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">τₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">τₖ</span><span class="w">                      </span><span class="c"># coefficients that give xₖ₋₁</span>
+<span class="o">...</span>
+<span class="k">if</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">hypot</span><span class="p">(</span><span class="n">xNorm_settled</span><span class="p">,</span><span class="w"> </span><span class="n">τₖ₋₂</span><span class="p">,</span><span class="w"> </span><span class="n">τₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">τₖ</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">radius</span>
+<span class="w">  </span><span class="n">on_boundary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span>
+<span class="w">  </span><span class="n">kcopy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">M⁻¹vₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w">                   </span><span class="c"># this buffer is free now: store xₖ₋₁ in it</span>
+<span class="w">  </span><span class="n">kaxpy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">τ̂ₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">wₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">M⁻¹vₖ₋₁</span><span class="p">)</span>
+<span class="w">  </span><span class="n">kaxpy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">τ̂ₖ</span><span class="p">,</span><span class="w"> </span><span class="n">wₖ</span><span class="p">,</span><span class="w"> </span><span class="n">M⁻¹vₖ₋₁</span><span class="p">)</span>
+<span class="k">end</span>
+</code></pre></div></td></tr></table></div>
+<p><strong>Exit 1 (crossing), after the loop.</strong> This moves along the segment from xₖ₋₁ toward xₖ. <code>to_boundary</code> solves the quadratic ‖x + σd‖ = Δ for σ.</p>
+<div class="language-julia highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
+<span class="normal">2</span>
+<span class="normal">3</span>
+<span class="normal">4</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="n">xₖ₋₁</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">M⁻¹vₖ₋₁</span>
+<span class="n">kaxpy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="n">one</span><span class="p">(</span><span class="n">FC</span><span class="p">),</span><span class="w"> </span><span class="n">xₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w">                                       </span><span class="c"># x ← xₖ − xₖ₋₁</span>
+<span class="n">σ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maximum</span><span class="p">(</span><span class="n">to_boundary</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">xₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">radius</span><span class="p">;</span><span class="w"> </span><span class="n">xNorm2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xNorm</span><span class="o">^</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">kaxpby!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">one</span><span class="p">(</span><span class="n">FC</span><span class="p">),</span><span class="w"> </span><span class="n">xₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">σ</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w">                                    </span><span class="c"># x ← xₖ₋₁ + σ(xₖ − xₖ₋₁)</span>
+</code></pre></div></td></tr></table></div>
+<p><strong>Exit 2 (nonpositive curvature), inside the loop.</strong> <code>npc_dir</code> already holds the direction detected at iteration k, b − Axₖ₋₁:</p>
+<div class="language-julia highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
+<span class="normal">2</span>
+<span class="normal">3</span>
+<span class="normal">4</span>
+<span class="normal">5</span>
+<span class="normal">6</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="n">cγ</span><span class="w"> </span><span class="o">≥</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="n">iter</span><span class="w"> </span><span class="o">≥</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">kaxpy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">τₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">wₖ₋₁</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w">   </span><span class="c"># x ← xₖ₋₁</span>
+<span class="w">    </span><span class="n">iter</span><span class="w"> </span><span class="o">≥</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">kaxpy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">τₖ</span><span class="p">,</span><span class="w"> </span><span class="n">wₖ</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+<span class="w">    </span><span class="n">σ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maximum</span><span class="p">(</span><span class="n">to_boundary</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">npc_dir</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">radius</span><span class="p">;</span><span class="w"> </span><span class="n">xNorm2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xNorm</span><span class="o">^</span><span class="mi">2</span><span class="p">))</span>
+<span class="w">    </span><span class="n">kaxpy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">σ</span><span class="p">,</span><span class="w"> </span><span class="n">npc_dir</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w">               </span><span class="c"># x ← xₖ₋₁ + σ·npc_dir</span>
+</code></pre></div></td></tr></table></div>
+<p><strong>Exit 3 (inconsistent), after the loop.</strong> The last column w̄ₖ satisfies ‖Aw̄ₖ‖ = |μ̄ₖ| ≈ 0, so it is a zero-curvature direction. Its sign is chosen so that q goes down:</p>
+<div class="language-julia highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
+<span class="normal">2</span>
+<span class="normal">3</span>
+<span class="normal">4</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="n">kcopy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">npc_dir</span><span class="p">,</span><span class="w"> </span><span class="n">wₖ</span><span class="p">)</span>
+<span class="n">kdotr</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">wₖ</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">kscal!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="n">one</span><span class="p">(</span><span class="n">FC</span><span class="p">),</span><span class="w"> </span><span class="n">npc_dir</span><span class="p">)</span>
+<span class="n">σ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maximum</span><span class="p">(</span><span class="n">to_boundary</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">npc_dir</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">radius</span><span class="p">;</span><span class="w"> </span><span class="n">xNorm2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xNorm</span><span class="o">^</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">kaxpy!</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">σ</span><span class="p">,</span><span class="w"> </span><span class="n">npc_dir</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+<p><strong>Safeguards:</strong>
+- <strong>Rounding:</strong> if rounding (loss of orthogonality) makes ‖tₖ‖ underestimate ‖xₖ‖ and the final point lands outside the ball, it is scaled back onto the boundary.
+- <strong>Status:</strong> the status is set from the point actually returned.
+- <strong>Residual history:</strong> the last residual-history entry is updated with closed-form formulas, so it costs no extra multiplications by A.</p>
+<h2 id="5-is-it-similar-to-cr">5. Is it similar to CR?</h2>
+<p>Yes in spirit. On positive definite A it gives exactly the same answer: in exact arithmetic MINRES and CR generate the same iterates, and CR's update "x + α·p, capped at the boundary" lands on the same segment point. PR3's tests check <code>x ≈ x_cr</code> on positive definite problems.</p>
+<p>They differ when curvature is nonpositive or A is singular, because CR has an extra vector to work with:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CR (<code>cr.jl</code>)</th>
+<th>MINRES-QLP (PR3)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Directions available</td>
+<td>search direction p and residual r</td>
+<td>only the residual; no p</td>
+</tr>
+<tr>
+<td>Curvature test</td>
+<td>computes both pᴴAp and rᴴAr</td>
+<td>certificate c₍ₖ₋₁₎γₖ ≥ 0, a by-product of the iteration</td>
+</tr>
+<tr>
+<td>At nonpositive curvature</td>
+<td>goes to the boundary along p or along r, whichever lowers q more</td>
+<td>always along the residual b − Axₖ₋₁, as Liu &amp; Roosta prescribe</td>
+</tr>
+<tr>
+<td>Singular, inconsistent A</td>
+<td>special case when pᴴAp ≈ 0</td>
+<td>steps from the minimum-length solution along ±w̄ₖ</td>
+</tr>
+<tr>
+<td>‖x‖</td>
+<td>computed with <code>knorm</code> each iteration</td>
+<td>from the coefficients, ‖tₖ‖</td>
+</tr>
+<tr>
+<td>Preconditioner M</td>
+<td>supported</td>
+<td>not yet (raises an error)</td>
+</tr>
+</tbody>
+</table>
+<p>Example 2 shows the difference concretely:
+- Both methods have the same x₁.
+- At the next iteration CR finds negative curvature along both p and r.
+- Going to the boundary along p reaches (1, 0) with q = −1.50; along r it would get −1.46. So CR picks p.
+- MINRES-QLP has only r and gets −1.46.
+- The exact minimizer is about −1.62.</p>
+<p>So CR can do slightly better there, while MINRES-QLP's strengths are singular and ill-conditioned Hessians, where it returns the minimum-length solution and stays stable.</p>
+<p>References: Fong &amp; Saunders, <em>SQU J. Sci.</em> 17 (2012); Liu &amp; Roosta, <em>SIAM J. Optim.</em> (2022), doi:10.1137/21M143666X; Choi, Paige &amp; Saunders, <em>SIAM J. Sci. Comput.</em> 33 (2011), doi:10.1137/100787921. CR's trust-region logic is from Dahito &amp; Orban, <em>SIAM J. Optim.</em> (2019).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2025. All rights reserved.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.instant", "navigation.expand", "navigation.top", "toc.integrate", "content.tabs.link", "search.highlight", "search.share"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
