@@ -1,0 +1,158 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+
+% ---------- look (same as the team deck) ----------
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\definecolor{navy}{RGB}{25,55,105}
+\definecolor{rust}{RGB}{165,60,30}
+\definecolor{moss}{RGB}{50,110,60}
+\definecolor{slate}{RGB}{100,100,100}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{block title}{bg=navy!12,fg=navy}
+\setbeamercolor{block body}{bg=navy!3}
+\setbeamercolor{block title alerted}{bg=rust!14,fg=rust}
+\setbeamercolor{block body alerted}{bg=rust!3}
+\setbeamercolor{block title example}{bg=moss!14,fg=moss}
+\setbeamercolor{block body example}{bg=moss!3}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{slate}Progress update --- 1 December 2026\quad\insertframenumber/\inserttotalframenumber}\hspace*{1.2em}\vspace*{0.6em}}
+\setlength{\leftmargini}{1.1em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\hypersetup{colorlinks=true,urlcolor=navy,linkcolor=navy}
+
+\newcommand{\pr}[2]{\href{#1}{#2}}
+
+\begin{document}
+
+% =====================================================================
+\begin{frame}{Progress since the last report}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}L{2.7cm}L{8.4cm}L{2.2cm}@{}}
+    \toprule
+    Item & Work & Status \\
+    \midrule
+    Next paper &
+    Empty repository \pr{https://github.com/farhadrclass/stochastic-smooth}{\texttt{stochastic-smooth}} created, as requested by @monnetdo. &
+    done \\
+    r2n-smooth &
+    \pr{https://github.com/dpo/r2n-smooth/pull/91}{PR \#91} finished. &
+    ready for review \\
+    Krylov.jl: MINRES-QLP &
+    \pr{https://github.com/JuliaSmoothOptimizers/Krylov.jl/pull/1137}{\#1137}: return $x_{k-1}$ when nonpositive curvature is detected after the first iteration (two pending update terms were skipped by the early return); docstring and regression tests.\newline
+    \pr{https://github.com/JuliaSmoothOptimizers/Krylov.jl/pull/1138}{\#1138}: breakdown consistency detection; Lanczos breakdown counts as convergence when the projected system is numerically nonsingular.\newline
+    \pr{https://github.com/JuliaSmoothOptimizers/Krylov.jl/pull/1139}{\#1139}: trust-region support, covering boundary crossings, nonpositive curvature, inconsistent systems and preconditioning. &
+    three draft PRs \\
+    JSOSolvers.jl &
+    \pr{https://github.com/JuliaSmoothOptimizers/JSOSolvers.jl/pull/381}{PR \#381}: the non-monotone objective history in FoSolver/FomoSolver, R2N and R2NLS was stored in GPU-typed arrays, so each update indexed device memory; it now lives in a CPU \texttt{Vector}.
+    New JLArrays tests disable scalar indexing, so CI catches this class of bug without a GPU. &
+    open \\
+    Direct solvers in R2N &
+    MUMPS in progress; cuDSS run at sizes 1k and 1k--10k.
+    Comparisons with MA57 on the next three slides. &
+    in progress \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{R2N with MUMPS vs MA57: performance profiles}
+  \vspace{-0.2em}
+  {\scriptsize\color{slate}Single thread for both; problem sizes 100 and 1{,}000; 33 problems (from the step height $1/33$).
+  Left: fast variants; right: normal variants.
+  Data: \pr{https://github.com/Farhad-phd/R2N_experiments/tree/mumps_ma57}{R2N\_experiments, branch \texttt{mumps\_ma57}}.\par}
+  \vspace{0.2em}
+  \centering
+  \includegraphics[width=0.88\textwidth]{mumps_ma57_profiles_trim.png}\par
+  \vspace{0.3em}
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \scriptsize
+      \textbf{What they show.}
+      Both solvers end at 32/33 problems.
+      MA57 is within 7\% of the best time on every problem it solves.
+      MUMPS takes more iterations on 4 (fast) and 3 (normal) problems, up to $1.53\times$ and $1.33\times$, with evaluations following suit; its time is within 2\% of the best on 29/33 problems and up to $1.30\times$ and $1.50\times$ on the rest.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \scriptsize
+      \textbf{To check next.}
+      Two exact factorizations should give the same iterates up to rounding: on those 3--4 problems, compare traces, negative-pivot counts and null-pivot settings.
+      Repeat timings if they are single runs, and rerun multithreaded at larger $n$.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{R2N with cuDSS vs MA57 at size 1k}
+  \vspace{-0.2em}
+  {\scriptsize\color{slate}Problem size 1k; 33 problems (step height $1/33$).
+  Left: fast variants; right: normal variants; time axis up to $2^9$.\par}
+  \vspace{0.2em}
+  \centering
+  \includegraphics[width=0.84\textwidth]{cudss_ma57_profiles_trim.png}\par
+  \vspace{0.3em}
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \scriptsize
+      \textbf{What they show.}
+      Both solvers end at 32/33 problems.
+      MA57 is within 2\% of the best time on all of them.
+      cuDSS is within $2.5\times$ of MA57 on 10 problems and $15$--$500\times$ slower on the other 22; the median ratio is about $200\times$.
+      Iterations differ on 3 problems: MA57 needs up to $1.83\times$ (fast) and $1.23\times$ (normal) more on 2, cuDSS up to $1.33\times$ and $1.13\times$ more on 1.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \scriptsize
+      \textbf{Issue: size 1k.}
+      Too small for the GPU: fixed costs per iteration (host--device copies, kernel launches, symbolic analysis) outweigh the factorization.
+      Next: time each phase and analyse the fixed sparsity pattern once; larger sizes are on the next slide.
+      Iteration counts also differ with MUMPS, in the other direction: a few problems are sensitive to small differences in the solve.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{R2N with cuDSS vs MA57 at sizes 1k--10k}
+  \vspace{-0.2em}
+  {\scriptsize\color{slate}Problem sizes 1k--10k; 54 problems (step height $1/54$).
+  Left: fast variants; right: normal variants; time axis up to $2^6$.\par}
+  \vspace{0.2em}
+  \centering
+  \includegraphics[width=0.84\textwidth]{cudss_ma57_10k_profiles_trim.png}\par
+  \vspace{0.3em}
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \scriptsize
+      \textbf{What they show.}
+      Both solvers end at 53/54 problems.
+      MA57 is fastest on 31--32 problems and cuDSS on 21--22.
+      cuDSS is within $3\times$ of the best on 51--52 problems; its worst ratio is $12\times$ (fast) and $51\times$ (normal).
+      MA57 is within $2.3\times$ on 48 problems but $9$--$30\times$ slower than cuDSS on the other 5.
+      Iterations and evaluations agree within 5\%.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \scriptsize
+      \textbf{Reading.}
+      This fits the size-1k diagnosis: at larger sizes the fixed GPU costs are spread over more work, and cuDSS wins on about 40\% of the problems.
+      Next: plot the time ratio against $n$ to locate the crossover, and check whether MA57's 5 slow problems are the largest ones.
+      The two cuDSS runs use different problem sets (33 and 54 problems), so they are not paired.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
